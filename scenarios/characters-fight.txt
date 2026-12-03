@@ -1,0 +1,24 @@
+# Scenario: creating characters and fighting (characters mode)
+# Run: dotnet run --project робота -- --chars --script scenarios/characters-fight.txt
+ls ability
+ls item
+create char
+warrior
+Conan
+create char
+mage
+Merlin
+add ability --char_id Conan --id "Power Strike"
+add item --char_id Conan --id "Iron Sword"
+add ability --char_id Merlin --id Fireball
+add item --char_id Merlin --id "Magic Robe"
+act ability Conan Merlin
+act ability Merlin Conan
+act attack Conan Merlin
+ls char
+ls char --id Merlin
+ls ability --id "Power Strike"
+# Errors are reported, the program keeps running
+add item --char_id Merlin --id "Iron Sword"
+act heal Conan Merlin
+exit

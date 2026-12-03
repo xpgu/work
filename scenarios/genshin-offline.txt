@@ -1,0 +1,18 @@
+# Scenario: importing from the remote database, but the data comes from local files (works without internet)
+# Run: dotnet run --project робота -- --chars --data sample-data --script scenarios/genshin-offline.txt
+remote ls char
+remote ls weapon
+remote import char albedo
+remote import char barbara
+remote import weapon skyward-blade
+remote import weapon skyward-atlas
+add item --char_id Albedo --id "Skyward Blade"
+card Albedo
+ls char
+ls char --id Barbara
+add item --char_id Barbara --id "Skyward Atlas"
+card Barbara
+remote import char albedo
+remote import char no-such-hero
+act attack Albedo Barbara
+ls char

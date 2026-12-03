@@ -1,0 +1,26 @@
+# Scenario: creational patterns in the text system (text mode)
+# Prototype: cp and template. Abstract Factory: export.
+# Run: dotnet run --project робота -- --text --script scenarios/text-patterns.txt
+add container heading
+Report
+cd Report
+add leaf paragraph
+Hello, world.
+add leaf link
+Docs
+https://learn.microsoft.com
+template ls
+template save greeting paragraph
+cp paragraph
+template add divider
+template add greeting
+print --id
+# Errors are reported, the program keeps running
+template save divider Docs
+template add nothing
+cp nothing
+cd /
+export plain
+export html
+export pdf
+exit

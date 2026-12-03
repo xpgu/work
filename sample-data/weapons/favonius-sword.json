@@ -1,0 +1,10 @@
+{
+  "name": "Favonius Sword",
+  "type": "Sword",
+  "rarity": 4,
+  "baseAttack": 41,
+  "subStat": "Energy Recharge",
+  "passiveName": "Windfall",
+  "passiveDesc": "Critical hits may create energy particles.",
+  "location": "Chest"
+}

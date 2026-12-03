@@ -1,0 +1,5 @@
+Todo list
+1. Write the report
+2. Test the application
+3. Send the archive
+4. Record a video

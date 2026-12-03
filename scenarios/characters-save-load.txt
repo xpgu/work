@@ -1,0 +1,19 @@
+# Scenario: saving the game state and restoring it (characters mode)
+# Run: dotnet run --project робота -- --chars --script scenarios/characters-save-load.txt
+create char
+healer
+Mercy
+add ability --char_id Mercy --id "Holy Light"
+create char
+warrior
+Conan
+add ability --char_id Conan --id "Power Strike"
+add item --char_id Conan --id "Iron Sword"
+act ability Conan Mercy
+ls char
+save game-state.json
+act attack Conan Mercy
+ls char --id Mercy
+load game-state.json
+ls char --id Mercy
+exit

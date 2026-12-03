@@ -1,0 +1,26 @@
+{
+  "name": "Mona",
+  "title": "Astral Reflection",
+  "vision": "Hydro",
+  "weapon": "Catalyst",
+  "nation": "Mondstadt",
+  "rarity": 5,
+  "description": "Astrologist who reads fate in the stars.",
+  "skillTalents": [
+    {
+      "name": "Ripple of Fate",
+      "description": "Fires water bolts at enemies.",
+      "type": "NORMAL_ATTACK"
+    },
+    {
+      "name": "Mirror Reflection of Doom",
+      "description": "Creates a water phantom that distracts and damages enemies.",
+      "type": "ELEMENTAL_SKILL"
+    },
+    {
+      "name": "Stellaris Phantasm",
+      "description": "Summons a bubble that traps and damages enemies.",
+      "type": "ELEMENTAL_BURST"
+    }
+  ]
+}

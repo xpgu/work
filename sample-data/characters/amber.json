@@ -1,0 +1,26 @@
+{
+  "name": "Amber",
+  "title": "Gliding Champion",
+  "vision": "Pyro",
+  "weapon": "Bow",
+  "nation": "Mondstadt",
+  "rarity": 4,
+  "description": "Outrider of the Knights of Favonius and a fast scout.",
+  "skillTalents": [
+    {
+      "name": "Sharpshooter",
+      "description": "Fires arrows at enemies from a distance.",
+      "type": "NORMAL_ATTACK"
+    },
+    {
+      "name": "Explosive Puppet",
+      "description": "Throws a bait that explodes and damages enemies.",
+      "type": "ELEMENTAL_SKILL"
+    },
+    {
+      "name": "Fiery Rain",
+      "description": "Fires a volley of arrows that burn enemies.",
+      "type": "ELEMENTAL_BURST"
+    }
+  ]
+}

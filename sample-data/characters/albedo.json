@@ -1,0 +1,26 @@
+{
+  "name": "Albedo",
+  "title": "Kreideprinz",
+  "vision": "Geo",
+  "weapon": "Sword",
+  "nation": "Mondstadt",
+  "rarity": 5,
+  "description": "Chief alchemist of the Knights of Favonius.",
+  "skillTalents": [
+    {
+      "name": "Favonius Bladework - Weiss",
+      "description": "Performs up to five rapid strikes.",
+      "type": "NORMAL_ATTACK"
+    },
+    {
+      "name": "Abiogenesis: Solar Isotoma",
+      "description": "Creates a Solar Isotoma that damages nearby enemies.",
+      "type": "ELEMENTAL_SKILL"
+    },
+    {
+      "name": "Rite of Progeniture: Tectonic Tide",
+      "description": "Unleashes Geo blades that strike enemies.",
+      "type": "ELEMENTAL_BURST"
+    }
+  ]
+}

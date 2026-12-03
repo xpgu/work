@@ -1,0 +1,27 @@
+# Scenario: building and navigating a document (text mode)
+# Run: dotnet run --project робота -- --text --script scenarios/text-basics.txt
+print
+add container heading
+Introduction
+cd Introduction
+pwd
+add leaf paragraph
+This article shows how the text system works.
+add container heading
+Details
+add leaf link
+Microsoft docs
+https://learn.microsoft.com
+print --id
+cd Details
+pwd
+up
+cd /
+print --whole
+# Errors are reported, the program keeps running
+cd Nowhere
+add leaf video
+rm Introduction
+y
+print
+exit

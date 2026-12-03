@@ -1,0 +1,4 @@
+State pattern
+
+The explorer has three modes: directory, view and edit.
+Each mode is a separate state object.

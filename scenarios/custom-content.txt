@@ -1,0 +1,22 @@
+# Scenario: creating own item and ability in dialogs (characters mode)
+# Run: dotnet run --project робота -- --chars --script scenarios/custom-content.txt
+create item
+Steel Shield
+0
+8
+warrior
+create ability
+Shield Bash
+damage
+3
+n
+warrior
+create char
+warrior
+Brienne
+add item --char_id Brienne --id "Steel Shield"
+add ability --char_id Brienne --id "Shield Bash"
+ls item
+ls ability
+ls char --id Brienne
+exit

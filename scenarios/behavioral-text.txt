@@ -1,0 +1,21 @@
+# Scenario: behavioral patterns in the text system (text mode)
+# Visitor: statistics of the document are collected by a visitor. Run:
+# dotnet run --project робота -- --text --script scenarios/behavioral-text.txt
+stats
+add container heading
+Report
+cd Report
+add leaf paragraph
+This report is written in the text system.
+add container heading
+Details
+cd Details
+add leaf paragraph
+Short text.
+add leaf link
+Docs
+https://learn.microsoft.com
+stats
+cd /
+stats --whole
+exit

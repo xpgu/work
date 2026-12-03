@@ -1,0 +1,25 @@
+<Solution>
+  <Folder Name="/CLI/">
+    <Project Path="Cli.Explorer/Cli.Explorer.csproj" Id="8fd6bff0-3273-45aa-ba95-1db425e00c3f" />
+    <Project Path="Cli.Presenter/Cli.Presenter.csproj" Id="4f055279-fb23-4267-9e6e-9216b34ce817" />
+    <Project Path="Cli/Cli.Commands.csproj" Id="71e418ef-81d8-4d83-a99c-7ab52affc236" />
+  </Folder>
+  <Folder Name="/Core/">
+    <Project Path="Core.Characters/Core.Characters.csproj" Id="db5a8d76-848b-4dd7-b679-fddb320d1141" />
+    <Project Path="Core.Explorer/Core.Explorer.csproj" Id="f78b4bc3-2c28-44cf-9b32-81e4b9fa4aab" />
+    <Project Path="Core.Text/Core.Text.csproj" Id="b71b346a-5900-4083-bdf1-3e9f37e47be4" />
+  </Folder>
+  <Folder Name="/Infra/">
+    <Project Path="Infra.Data/Infra.Data.csproj" Id="c3188c74-6322-493b-8013-dea8a104190d" />
+    <Project Path="Infra.Display/Infra.Display.csproj" Id="a52477c7-a7f8-42c6-b74c-c2141a0bfd46" />
+    <Project Path="Infra.FileSystem/Infra.FileSystem.csproj" Id="bee2ac93-95bd-4f73-932c-24e98222e27f" />
+    <Project Path="Infra.WebApi/Infra.WebApi.csproj" Id="6794ffbe-b0e4-45b3-b33b-61b2ac009d6f" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests.Cli/Tests.Cli.csproj" Id="ad6df305-5dd3-4c4f-b69c-a436942d5dbf" />
+    <Project Path="Tests.Core/Tests.Core.csproj" Id="cea9711c-c699-4465-908f-159b4a0da769" />
+    <Project Path="Tests.Infra/Tests.Infra.csproj" Id="0ce9bde1-8c25-42d7-ae1a-60fbf16a8e59" />
+  </Folder>
+  <Project Path="Explorer/Explorer.csproj" Id="b729afb3-1fb1-4556-acf7-ae155514d07e" />
+  <Project Path="робота/робота.csproj" />
+</Solution>

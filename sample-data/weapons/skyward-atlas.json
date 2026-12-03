@@ -1,0 +1,10 @@
+{
+  "name": "Skyward Atlas",
+  "type": "Catalyst",
+  "rarity": 5,
+  "baseAttack": 48,
+  "subStat": "ATK",
+  "passiveName": "Wandering Clouds",
+  "passiveDesc": "Normal attacks may summon small cloud spirits that strike enemies.",
+  "location": "Gacha"
+}

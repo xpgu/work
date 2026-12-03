@@ -1,0 +1,19 @@
+# Scenario: saving a document to a file and restoring it (text mode)
+# Run: dotnet run --project робота -- --text --script scenarios/text-save-load.txt
+add container heading
+Report
+cd Report
+add leaf paragraph
+Saved and restored later.
+add leaf link
+Docs
+https://learn.microsoft.com
+cd /
+print --whole
+save document.json
+rm Report
+y
+print
+load document.json
+print --whole
+exit

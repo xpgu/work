@@ -1,0 +1,18 @@
+# Scenario: behavioral patterns in the game (characters mode)
+# Observer: the battle statistics are collected from game events. Run:
+# dotnet run --project робота -- --chars --script scenarios/behavioral-chars.txt
+battle
+create char
+warrior
+Conan
+create char
+mage
+Merlin
+add ability --char_id Conan --id "Power Strike"
+add item --char_id Conan --id "Iron Sword"
+add ability --char_id Merlin --id Fireball
+act ability Conan Merlin
+act ability Merlin Conan
+act attack Conan Merlin
+battle
+exit

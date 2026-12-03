@@ -1,0 +1,11 @@
+# Scenario: importing a character and a weapon from the remote database
+# Run: dotnet run --project робота -- --chars --script scenarios/genshin-import.txt
+remote ls char --filter alb
+remote ls weapon --filter skyward
+remote import char albedo
+remote import weapon skyward-blade
+add item --char_id Albedo --id "Skyward Blade"
+card Albedo
+ls char
+remote import char albedo
+remote import char no-such-hero

@@ -1,0 +1,181 @@
+﻿namespace Core.Characters;
+
+/// <summary>
+/// Controls the game: owns the catalogs, creates game objects and runs the fight.
+/// Observer: the game owns the event publisher and connects the standard subscribers
+/// (the log and the battle statistics).
+/// </summary>
+public class Game
+{
+    private static readonly Dictionary<CharacterClass, Func<string, GameEventPublisher, CharacterStats?, Character>> Factories = new()
+    {
+        [CharacterClass.Warrior] = (name, events, stats) => new Warrior(name, events, stats),
+        [CharacterClass.Mage] = (name, events, stats) => new Mage(name, events, stats),
+        [CharacterClass.Healer] = (name, events, stats) => new Healer(name, events, stats),
+    };
+
+    private readonly IGameLogger _logger;
+
+    /// <summary>Creates a game that writes its events to the given logger.</summary>
+    public Game(IGameLogger logger)
+    {
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+
+        Events = new GameEventPublisher();
+        Events.Subscribe(new LogObserver(logger));
+
+        Statistics = new BattleStatistics();
+        Events.Subscribe(Statistics);
+
+        SeedDefaults();
+    }
+
+    /// <summary>The publisher of game events; anything can subscribe to it.</summary>
+    public GameEventPublisher Events { get; }
+
+    /// <summary>Battle statistics collected from the events.</summary>
+    public BattleStatistics Statistics { get; }
+
+    /// <summary>All characters taking part in the game.</summary>
+    public Catalog<Character> Characters { get; } = new();
+
+    /// <summary>All items that exist in the game.</summary>
+    public Catalog<Item> Items { get; } = new();
+
+    /// <summary>All abilities that exist in the game.</summary>
+    public Catalog<Ability> Abilities { get; } = new();
+
+    /// <summary>Creates a character of the given class and registers it.</summary>
+    public Character CreateCharacter(CharacterClass kind, string name, CharacterStats? stats = null,
+        string description = "", CharacterProfile? profile = null)
+    {
+        var character = Factories[kind](name, Events, stats);
+        character.Description = description;
+        character.Profile = profile;
+        return Characters.Add(character);
+    }
+
+    /// <summary>Creates an item and registers it.</summary>
+    public Item CreateItem(string name, int attack, int armor, IEnumerable<CharacterClass> allowed,
+        string description = "")
+        => Items.Add(new Item(name, attack, armor, allowed.ToArray()) { Description = description });
+
+    /// <summary>Creates a damage ability and registers it.</summary>
+    public Ability CreateDamageAbility(string name, int multiplier, bool ignoresArmor,
+        IEnumerable<CharacterClass> allowed, string description = "")
+        => Abilities.Add(new DamageAbility(name, multiplier, ignoresArmor, new UsageRule(allowed))
+        {
+            Description = description
+        });
+
+    /// <summary>Creates a heal ability and registers it.</summary>
+    public Ability CreateHealAbility(string name, int amount, IEnumerable<CharacterClass> allowed,
+        string description = "")
+        => Abilities.Add(new HealAbility(name, amount, new UsageRule(allowed)) { Description = description });
+
+    /// <summary>Captures the whole game state (the Memento pattern: this class is the originator).</summary>
+    public GameState CreateSnapshot() => new(
+        Abilities.All.Select(ToState).ToArray(),
+        Items.All.Select(i => new ItemState(i.Name, i.AttackBonus, i.ArmorBonus, i.Usage.Classes.ToArray())).ToArray(),
+        Characters.All.Select(c => new CharacterState(
+            c.Class,
+            c.Name,
+            c.Health,
+            c.Items.Select(i => i.Name).ToArray(),
+            c.Abilities.Select(a => a.Name).ToArray(),
+            c.MaxHealth,
+            c.Armor,
+            c.AttackPower,
+            c.Description,
+            c.Profile)).ToArray());
+
+    /// <summary>Replaces the current game state with the given one (the Memento pattern).</summary>
+    public void Restore(GameState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+
+        Abilities.Clear();
+        Items.Clear();
+        Characters.Clear();
+
+        foreach (var a in state.Abilities)
+        {
+            if (a.Kind == "damage")
+                CreateDamageAbility(a.Name, a.Power, a.IgnoresArmor, a.Allowed);
+            else if (a.Kind == "heal")
+                CreateHealAbility(a.Name, a.Power, a.Allowed);
+            else
+                throw new InvalidOperationException($"Unknown ability kind '{a.Kind}'.");
+        }
+
+        foreach (var i in state.Items)
+            CreateItem(i.Name, i.Attack, i.Armor, i.Allowed);
+
+        foreach (var c in state.Characters)
+        {
+            // Old saves have no stats: then the class defaults are used.
+            var stats = c.MaxHealth is int health && c.Armor is int armor && c.Attack is int attack
+                ? new CharacterStats(health, armor, attack)
+                : null;
+            var character = CreateCharacter(c.Class, c.Name, stats, c.Description ?? "", c.Profile);
+
+            foreach (string name in c.Abilities)
+                character.Learn(Abilities.Get(name));
+
+            foreach (string name in c.Items)
+                character.Equip(Items.Get(name));
+
+            character.RestoreHealth(c.Health);
+        }
+    }
+
+    /// <summary>Runs the whole game: setup and fight.</summary>
+    public void Run()
+    {
+        _logger.Log("=== Game ===");
+        SetupCharacters(out var warrior, out var mage, out var healer);
+        _logger.Log("");
+        PlayFight(warrior, mage, healer);
+    }
+
+    private static AbilityState ToState(Ability ability) => ability switch
+    {
+        DamageAbility d => new AbilityState("damage", d.Name, d.Multiplier, d.IgnoresArmor, d.Usage.Classes.ToArray()),
+        HealAbility h => new AbilityState("heal", h.Name, h.Amount, false, h.Usage.Classes.ToArray()),
+        _ => throw new InvalidOperationException($"Unknown ability type {ability.GetType().Name}.")
+    };
+
+    private void SeedDefaults()
+    {
+        CreateDamageAbility("Power Strike", 2, false, new[] { CharacterClass.Warrior });
+        CreateDamageAbility("Fireball", 2, true, new[] { CharacterClass.Mage });
+        CreateHealAbility("Holy Light", 30, new[] { CharacterClass.Healer });
+        CreateItem("Iron Sword", 5, 0, new[] { CharacterClass.Warrior });
+        CreateItem("Magic Robe", 0, 3, new[] { CharacterClass.Mage });
+    }
+
+    private void SetupCharacters(out Character warrior, out Character mage, out Character healer)
+    {
+        warrior = CreateCharacter(CharacterClass.Warrior, "Conan");
+        mage = CreateCharacter(CharacterClass.Mage, "Merlin");
+        healer = CreateCharacter(CharacterClass.Healer, "Mercy");
+
+        warrior.Learn(Abilities.Get("Power Strike"));
+        mage.Learn(Abilities.Get("Fireball"));
+        healer.Learn(Abilities.Get("Holy Light"));
+
+        warrior.Equip(Items.Get("Iron Sword"));
+        mage.Equip(Items.Get("Magic Robe"));
+    }
+
+    private static void PlayFight(Character warrior, Character mage, Character healer)
+    {
+        warrior.UseAbility(mage);
+        mage.UseAbility(warrior);
+        warrior.Attack(mage);
+        mage.Defend();
+        warrior.Attack(mage);
+        healer.UseAbility(mage);
+        healer.Attack(warrior);
+    }
+}

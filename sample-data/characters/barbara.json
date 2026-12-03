@@ -1,0 +1,26 @@
+{
+  "name": "Barbara",
+  "title": "Shining Idol",
+  "vision": "Hydro",
+  "weapon": "Catalyst",
+  "nation": "Mondstadt",
+  "rarity": 4,
+  "description": "Deaconess of the Favonius Church and a popular singer.",
+  "skillTalents": [
+    {
+      "name": "Whisper of Water",
+      "description": "Fires water bolts at enemies.",
+      "type": "NORMAL_ATTACK"
+    },
+    {
+      "name": "Let the Show Begin",
+      "description": "Summons a melody that heals nearby allies over time.",
+      "type": "ELEMENTAL_SKILL"
+    },
+    {
+      "name": "Shining Miracle",
+      "description": "Heals all party members instantly.",
+      "type": "ELEMENTAL_BURST"
+    }
+  ]
+}

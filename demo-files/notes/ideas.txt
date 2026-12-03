@@ -1,0 +1,3 @@
+Ideas
+- Add search in files
+- Add a bookmark list

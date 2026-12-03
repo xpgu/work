@@ -1,0 +1,10 @@
+{
+  "name": "Skyward Blade",
+  "type": "Sword",
+  "rarity": 5,
+  "baseAttack": 46,
+  "subStat": "Energy Recharge",
+  "passiveName": "Sky-Piercing Fang",
+  "passiveDesc": "Increases critical rate and movement speed.",
+  "location": "Gacha"
+}

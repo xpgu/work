@@ -1,0 +1,42 @@
+# Scenario: the whole path through the states of the file explorer
+# Run: dotnet run --project Explorer -- demo-files --script scenarios/explorer-demo.txt
+# Directory mode, then Directory -> View, paging
+ls
+open readme.txt
+info
+next
+goto 30
+bottom
+top
+close
+# Directory mode again: change the path, mistakes are reported
+cd notes
+ls
+open missing.txt
+cd nowhere
+# Directory -> View
+open todo.txt
+find test
+# View -> Edit: text input, save, a mistake
+edit
+show
+append
+Buy milk
+
+save
+set 99 oops
+# a change that is discarded when leaving the edit mode
+append Temporary line
+done
+n
+# Edit again: undo and redo, then save and leave
+edit
+del 6
+undo
+redo
+save
+done
+# View -> Directory -> the end
+close
+cd ..
+exit
