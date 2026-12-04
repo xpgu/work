@@ -21,12 +21,13 @@ public class DamageChainTests
     [Theory]
     [InlineData(14, false, 14)]
     [InlineData(14, true, 7)]
-    [InlineData(1, true, 0)]
+    [InlineData(1, true, 1)]
+    [InlineData(3, true, 1)]
     public void Defense_handler_halves_only_when_defending(int damage, bool defending, int expected)
         => Assert.Equal(expected, new DefenseHandler().Handle(damage, new DamageContext(0, defending)));
 
     [Fact]
-    public void Default_chain_gives_the_same_result_as_the_original_formula()
+    public void Default_chain_gives_the_same_result_as_the_formula_with_minimum_one()
     {
         for (int damage = 0; damage <= 60; damage++)
         {
@@ -35,7 +36,7 @@ public class DamageChainTests
                 foreach (bool defending in new[] { false, true })
                 {
                     int dealt = Math.Max(1, damage - armor);
-                    int expected = defending ? dealt / 2 : dealt;
+                    int expected = defending ? Math.Max(1, dealt / 2) : dealt;
 
                     Assert.Equal(expected, DamageCalculator.Calculate(damage, armor, defending));
                 }

@@ -1,0 +1,35 @@
+# Scenario: a turn-based game with history, save and load
+# Run: dotnet run --project робота -- --chars --script scenarios/game-demo.txt
+# Characters and equipment
+create char
+warrior
+Conan
+create char
+mage
+Merlin
+add ability --char_id Conan --id "Power Strike"
+add ability --char_id Merlin --id Fireball
+add item --char_id Conan --id "Iron Sword"
+# Turn-based game: Conan acts first
+play start Conan Merlin
+play ability Merlin
+play ability Conan
+play attack Merlin
+play defend
+play status
+# Save in the middle of the game, play on, then go back
+save demo-state.json
+play attack Merlin
+play history --last 4
+load demo-state.json
+play status
+# Finish the game
+play attack Merlin
+play ability Conan
+play ability Merlin
+play status
+play history --last 5
+# A mistake after the game is over, then the end
+play attack Conan
+play end
+exit

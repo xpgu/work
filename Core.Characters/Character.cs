@@ -30,6 +30,12 @@ public abstract class Character : GameEntity
     /// <summary>Whether the character is still alive.</summary>
     public bool IsAlive => Health > 0;
 
+    /// <summary>True while the character holds a defensive stance (the next hit is halved).</summary>
+    public bool IsDefending => _isDefending;
+
+    /// <summary>Sets the stance without an event (a turn starts, or a saved game is loaded).</summary>
+    internal void SetDefending(bool value) => _isDefending = value;
+
     /// <summary>Attack power including item bonuses.</summary>
     public int TotalAttack => AttackPower + _inventory.AttackBonus;
 

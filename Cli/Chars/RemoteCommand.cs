@@ -7,22 +7,25 @@ namespace Cli.Commands.Chars;
 /// <summary>
 /// remote ls &lt;char|weapon&gt; [--filter text]: lists what the remote database has.
 /// remote import &lt;char|weapon&gt; &lt;id&gt;: creates a virtual character or item from the remote data.
+/// remote import char --all [--filter text]: imports many characters at once (not allowed during a game).
 /// </summary>
 public sealed class RemoteCommand : ICommand
 {
     private readonly IGenshinApi _api;
     private readonly GenshinImporter _importer;
+    private readonly CharacterBatchImporter _batch;
     private readonly ITerminal _terminal;
 
-    public RemoteCommand(IGenshinApi api, GenshinImporter importer, ITerminal terminal)
+    public RemoteCommand(IGenshinApi api, GenshinImporter importer, CharacterBatchImporter batch, ITerminal terminal)
     {
         _api = api;
         _importer = importer;
+        _batch = batch;
         _terminal = terminal;
     }
 
     public string Name => "remote";
-    public string Usage => "remote <ls|import> <char|weapon> [id | --filter text]";
+    public string Usage => "remote <ls|import> <char|weapon> [id | --all] [--filter text]";
     public string Description => "Lists or imports characters and weapons from the remote database";
 
     public void Execute(CommandLine line)
@@ -36,7 +39,10 @@ public sealed class RemoteCommand : ICommand
         switch (action)
         {
             case "ls": List(what, line.Option("filter")); break;
-            case "import": Import(what, line.Arg(2, "id")); break;
+            case "import":
+                if (what == "char" && line.HasOption("all")) ImportAll(line.Option("filter"));
+                else Import(what, line.Arg(2, "id"));
+                break;
             default: throw new CommandException($"Unknown action '{action}'. Use ls or import.");
         }
     }
@@ -52,6 +58,18 @@ public sealed class RemoteCommand : ICommand
             _terminal.WriteLine(id);
 
         _terminal.WriteLine($"Found {shown.Count} of {ids.Count}.");
+    }
+
+    private void ImportAll(string? filter)
+    {
+        var result = _batch.ImportAsync(filter).GetAwaiter().GetResult();
+
+        foreach (var c in result.Imported)
+            _terminal.WriteLine($"Imported {c.Class} '{c.Name}' [{c.Id}]: HP {c.MaxHealth}, attack {c.AttackPower}, armor {c.Armor}.");
+        foreach (string s in result.Skipped)
+            _terminal.WriteLine($"Skipped {s}.");
+
+        _terminal.WriteLine($"Imported {result.Imported.Count}, skipped {result.Skipped.Count}.");
     }
 
     private void Import(string what, string id)

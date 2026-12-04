@@ -43,10 +43,12 @@ public sealed class CharsMode : ICliMode
         registry.Register(new ActCommand(game));
         registry.Register(new LsCommand(game, terminal));
         registry.Register(new CardCommand(game, terminal));
-        registry.Register(new RemoteCommand(_api, importer, terminal));
+        var batch = new CharacterBatchImporter(game, _api, importer);
+        registry.Register(new RemoteCommand(_api, importer, batch, terminal));
         registry.Register(new SaveGameCommand(game, _store, terminal));
         registry.Register(new LoadGameCommand(game, _store, terminal));
         registry.Register(new BattleCommand(game, terminal));
+        registry.Register(new PlayCommand(game, terminal));
         return registry;
     }
 }

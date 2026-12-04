@@ -1,0 +1,7 @@
+# Scenario: import all characters at once, offline
+# Run: dotnet run --project робота -- --chars --data sample-data --script scenarios/genshin-batch.txt
+remote import char --all --filter a
+ls char
+remote import char --all
+card Albedo
+exit

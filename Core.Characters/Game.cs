@@ -3,7 +3,8 @@
 /// <summary>
 /// Controls the game: owns the catalogs, creates game objects and runs the fight.
 /// Observer: the game owns the event publisher and connects the standard subscribers
-/// (the log and the battle statistics).
+/// (the log, the battle statistics and the history).
+/// It also owns the turn-based session while a game is in progress.
 /// </summary>
 public class Game
 {
@@ -27,6 +28,9 @@ public class Game
         Statistics = new BattleStatistics();
         Events.Subscribe(Statistics);
 
+        History = new GameHistory();
+        Events.Subscribe(History);
+
         SeedDefaults();
     }
 
@@ -35,6 +39,9 @@ public class Game
 
     /// <summary>Battle statistics collected from the events.</summary>
     public BattleStatistics Statistics { get; }
+
+    /// <summary>The lines of everything that happened; cleared when a new game starts.</summary>
+    public GameHistory History { get; }
 
     /// <summary>All characters taking part in the game.</summary>
     public Catalog<Character> Characters { get; } = new();
@@ -45,10 +52,19 @@ public class Game
     /// <summary>All abilities that exist in the game.</summary>
     public Catalog<Ability> Abilities { get; } = new();
 
-    /// <summary>Creates a character of the given class and registers it.</summary>
+    /// <summary>The turn-based game, or null when no game was started.</summary>
+    public GameSession? Session { get; private set; }
+
+    /// <summary>
+    /// Creates a character of the given class and registers it.
+    /// Not allowed while a turn-based game is in progress.
+    /// </summary>
     public Character CreateCharacter(CharacterClass kind, string name, CharacterStats? stats = null,
         string description = "", CharacterProfile? profile = null)
     {
+        if (Session is { IsOver: false })
+            throw new InvalidOperationException("Cannot add characters while a game is in progress.");
+
         var character = Factories[kind](name, Events, stats);
         character.Description = description;
         character.Profile = profile;
@@ -73,7 +89,33 @@ public class Game
         string description = "")
         => Abilities.Add(new HealAbility(name, amount, new UsageRule(allowed)) { Description = description });
 
-    /// <summary>Captures the whole game state (the Memento pattern: this class is the originator).</summary>
+    /// <summary>
+    /// Starts a turn-based game between the named characters; the first name acts first.
+    /// The history and the battle statistics start from zero.
+    /// </summary>
+    public GameSession StartSession(IEnumerable<string> names)
+    {
+        ArgumentNullException.ThrowIfNull(names);
+
+        if (Session is { IsOver: false })
+            throw new InvalidOperationException("A game is already in progress. End it first.");
+
+        var players = names.Select(Characters.Get).ToList();
+        GameSession.CheckPlayers(players);   // checked first, so a failed start keeps the old history
+
+        History.Clear();
+        Statistics.Reset();
+        Session = GameSession.Start(players, Events, History);
+        return Session;
+    }
+
+    /// <summary>Ends the turn-based game (the history stays until the next game).</summary>
+    public void EndSession() => Session = null;
+
+    /// <summary>
+    /// Captures the whole game state (the Memento pattern: this class is the originator).
+    /// The state includes the running session and the history.
+    /// </summary>
     public GameState CreateSnapshot() => new(
         Abilities.All.Select(ToState).ToArray(),
         Items.All.Select(i => new ItemState(i.Name, i.AttackBonus, i.ArmorBonus, i.Usage.Classes.ToArray())).ToArray(),
@@ -87,13 +129,17 @@ public class Game
             c.Armor,
             c.AttackPower,
             c.Description,
-            c.Profile)).ToArray());
+            c.Profile,
+            c.IsDefending)).ToArray(),
+        Session?.ToState(),
+        History.Entries.ToArray());
 
     /// <summary>Replaces the current game state with the given one (the Memento pattern).</summary>
     public void Restore(GameState state)
     {
         ArgumentNullException.ThrowIfNull(state);
 
+        Session = null;
         Abilities.Clear();
         Items.Clear();
         Characters.Clear();
@@ -126,7 +172,16 @@ public class Game
                 character.Equip(Items.Get(name));
 
             character.RestoreHealth(c.Health);
+            character.SetDefending(c.IsDefending);
         }
+
+        // Equipping above wrote lines into the history: replace them with the saved ones.
+        History.Restore(state.History ?? Array.Empty<HistoryEntry>());
+
+        // Old saves have no session: then no game is in progress.
+        Session = state.Session is null
+            ? null
+            : GameSession.Restore(state.Session, Characters, Events, History);
     }
 
     /// <summary>Runs the whole game: setup and fight.</summary>
